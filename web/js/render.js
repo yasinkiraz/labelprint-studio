@@ -1,3 +1,4 @@
+import { dataMatrix } from './datamatrix.js';
 // Build the label DOM (for the editor and for printing) and render it to an image at the printer's dpi
 import { PXMM, PTMM, SVGNS, cssFont, substitute, substituteHtml, bytesToBase64, emptyByVars, previewValues } from './util.js';
 import { t } from './i18n.js';
@@ -166,6 +167,35 @@ function renderQR(e, wrap, value, ctx) {
   wrap.append(svg);
 }
 
+// Include a white one-module quiet zone inside the element bounds.
+function renderDataMatrix(e, wrap, value, ctx) {
+  try {
+    const matrix = dataMatrix(value, !!e.gs1);
+    const cols = matrix.width + 2, rows = matrix.height + 2;
+    let unit = Math.min(e.w / cols, e.h / rows);
+    if (ctx.dpmm) {
+      unit = Math.floor(unit * ctx.dpmm) / ctx.dpmm;
+      if (unit <= 0) throw new Error('Insufficient printer dots');
+    }
+    let ox = (e.w - cols * unit) / 2, oy = (e.h - rows * unit) / 2;
+    if (ctx.dpmm) { ox = Math.round(ox * ctx.dpmm) / ctx.dpmm; oy = Math.round(oy * ctx.dpmm) / ctx.dpmm; }
+    let d = '';
+    for (let y = 0; y < matrix.height; y++) for (let x = 0; x < matrix.width; x++) {
+      if (matrix.pixels[y * matrix.width + x]) {
+        d += `M${ox + (x + 1) * unit},${oy + (y + 1) * unit}h${unit}v${unit}h${-unit}z`;
+      }
+    }
+    const svg = svgEl('svg', { width: px(e.w), height: px(e.h), viewBox: `0 0 ${e.w} ${e.h}`,
+      'shape-rendering': 'crispEdges', style: 'position:absolute;left:0;top:0' });
+    svg.append(svgEl('rect', { x: ox, y: oy, width: cols * unit, height: rows * unit, fill: '#fff' }));
+    svg.append(svgEl('path', { d, fill: '#000' }));
+    wrap.append(svg);
+  } catch (err) {
+    ctx.errors.push(t('render.dmInvalid'));
+    wrap.append(errorBox(t('render.dmInvalid'), ctx.mode));
+  }
+}
+
 // ---------------------------------------------------------------- elements
 function renderText(e, wrap, ctx) {
   const pad = e.pad || [1, 1, 1, 1];
@@ -319,6 +349,7 @@ export function renderElement(e, ctx) {
     case 'path': renderPath(e, wrap); break;
     case 'barcode': renderBarcode(e, wrap, val, ctx); break;
     case 'qr': renderQR(e, wrap, val, ctx); break;
+    case 'datamatrix': renderDataMatrix(e, wrap, val, ctx); break;
     default: break;
   }
   return wrap;

@@ -19,12 +19,13 @@ export function defaultsFor(kind) {
     ellipse: { type: 'shape', shape: 'ellipse', fill: null, stroke: '#000000', strokeW: 0.4, radius: 0, dash: null },
     line: { type: 'line', stroke: '#000000', strokeW: 0.5, dash: null },
     barcode: { type: 'barcode', format: 'CODE128', value: '123456789', showText: true, textSize: 8, font: 'Arial', color: '#000000' },
+    datamatrix: { type: 'datamatrix', value: 'ABC123', gs1: false },
     qr: { type: 'qr', value: '12345678', ecc: 'M', color: '#000000' },
   };
   return clone(d[kind]);
 }
 
-const DEFAULT_SIZE = { text: [40, 10], rect: [20, 12], ellipse: [15, 15], barcode: [45, 16], qr: [18, 18] };
+const DEFAULT_SIZE = { text: [40, 10], rect: [20, 12], ellipse: [15, 15], barcode: [45, 16], qr: [18, 18], datamatrix: [18, 18] };
 
 export function textOf(html) {
   const t = document.createElement('template');
@@ -468,7 +469,7 @@ export class Editor {
     const lx = dx * ux[0] + dy * ux[1], ly = dx * uy[0] + dy * uy[1];
     let nw = hx ? Math.max(1, lx * hx) : o.w;
     let nh = hy ? Math.max(1, ly * hy) : o.h;
-    const keep = ev.shiftKey !== (['image', 'qr', 'path'].includes(e.type));
+    const keep = ev.shiftKey !== (['image', 'qr', 'datamatrix', 'path'].includes(e.type));
     if (keep && hx && hy) {
       const s = Math.max(nw / o.w, nh / o.h);
       nw = o.w * s; nh = o.h * s;

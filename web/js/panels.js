@@ -189,7 +189,7 @@ export function insertVariable(name) {
     return;
   }
   const sel = selected();
-  if (sel.length === 1 && (sel[0].type === 'barcode' || sel[0].type === 'qr')) {
+  if (sel.length === 1 && (sel[0].type === 'barcode' || sel[0].type === 'qr' || sel[0].type === 'datamatrix')) {
     snapshot();
     sel[0].value = token;
     if (isField) sel[0].hideEmpty = true;
@@ -570,6 +570,12 @@ function typeProps(e) {
         row(field(t('props.kind'), sel('format', e.format, [['CODE128', 'Code 128'], ['EAN13', 'EAN-13'], ['EAN8', 'EAN-8'], ['UPC', 'UPC-A'], ['CODE39', 'Code 39'], ['ITF', 'ITF'], ['ITF14', 'ITF-14'], ['codabar', 'Codabar']], set('format'))),
           field(t('props.color'), colorPick('color', e.color || '#000000', set('color'), false))),
         row(check(t('props.showText'), e.showText, set('showText'), 'showText'), field(t('props.textSize'), num('textSize', e.textSize || 8, set('textSize'), { min: 4, step: 0.5, suffix: 'pt' }))),
+        hideEmpty());
+    case 'datamatrix':
+      return section(t('type.datamatrix'),
+        field(t('props.value'), textInput('value', e.value, set('value'), true)),
+        field(t('props.kind'), sel('gs1', e.gs1 ? 'gs1' : 'plain', [['plain', 'Data Matrix ECC 200'], ['gs1', 'GS1 DataMatrix']], set('gs1', (v) => v === 'gs1'))),
+        h('p', { class: 'muted' }, t('props.dmHelp')),
         hideEmpty());
     case 'qr':
       return section(t('type.qr'),

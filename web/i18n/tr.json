@@ -1,4 +1,9 @@
 {
+  "type.datamatrix": "Data Matrix",
+  "tool.datamatrix": "Data Matrix",
+  "props.dmHelp": "ECC 200. GS1 örneği: (01)09506000134352(17)270101(10)LOT123. Değişkenler için {field} kullanın. Bir modüllük beyaz boşluk dahildir; boyutu okuyucuyla doğrulayın.",
+  "render.dmInvalid": "Geçersiz Data Matrix / GS1 verisi, çözümlenmemiş değişken veya yetersiz alan.",
+  "about.adaptation": "Kurumsal uyarlama ve geliştirme: {name}",
   "about.by": "Tasarlayan ve geliştiren: {name}",
   "about.credits": "Üçüncü taraf bileşenler",
   "about.description": "Termal etiket yazıcıları (TSC / TSPL) ve tüm Windows yazıcıları için ücretsiz, çok dilli etiket tasarım programı.",

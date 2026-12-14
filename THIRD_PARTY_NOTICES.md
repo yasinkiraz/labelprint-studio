@@ -52,3 +52,11 @@ DENSO WAVE INCORPORATED
 The Windows download bundles the official CPython embeddable distribution, which is
 distributed under the Python Software Foundation License. Its license text is included
 as `python/LICENSE.txt` inside the package. https://www.python.org/
+
+## bwip-js 4.11.4 / BWIPP — `web/vendor/bwip-js-min.js`
+
+https://github.com/metafloor/bwip-js
+
+Used offline for ECC 200 Data Matrix and GS1 DataMatrix encoding.
+The bundled source retains the MIT notice and BWIPP copyright (Terry Burton).
+Full bwip-js license: [`web/vendor/bwip-js.LICENSE`](web/vendor/bwip-js.LICENSE).

@@ -10,6 +10,7 @@ export const ICONS = {
   pen: S('<path d="M3 17c2-1 3-4 5-6s4-3 5-1-2 4 0 5 3-2 4-3"/>'),
   image: S('<rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.5" cy="8" r="1.4"/><path d="M4 15l4.5-4 3 2.5 2-1.5 3.5 3"/>'),
   barcode: S('<path d="M3 4v12M5.5 4v12M7 4v12M9.5 4v12M12 4v12M13.5 4v12M16 4v12"/>'),
+  datamatrix: S('<path d="M3 3v14h14M6 3h2m3 0h2m3 0h1v2m0 3v2m0 3v1M6 6h2v2H6zM11 6h2v2h-2zM6 11h2v2H6zM11 11h2v2h-2z"/>'),
   qr: S('<rect x="3" y="3" width="5" height="5"/><rect x="12" y="3" width="5" height="5"/><rect x="3" y="12" width="5" height="5"/><path d="M12 12h2v2h-2zM15 15h2v2h-2zM12 16h1M16 12h1"/>'),
   undo: S('<path d="M7 7H13a4 4 0 010 8H8"/><path d="M9.5 4.5L7 7l2.5 2.5"/>'),
   redo: S('<path d="M13 7H7a4 4 0 000 8h5"/><path d="M10.5 4.5L13 7l-2.5 2.5"/>'),
