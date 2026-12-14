@@ -1,0 +1,13 @@
+{
+  "printers": {
+    "TSC_Hat_1": {"method": "network", "language": "tspl", "host": "192.168.1.50", "port": 9100, "dpi": 203},
+    "Zebra_Hat_1": {"method": "network", "language": "zpl", "host": "192.168.1.51", "port": 9100, "dpi": 203},
+    "Argox_Hat_1": {"method": "driver", "printer": "Argox Seagull", "dpi": 203}
+  },
+  "erp": {
+    "kind": "odbc",
+    "connection_env": "FACTORY_ERP_ODBC",
+    "query": "SELECT urun_adi, lot_no FROM EtiketIsEmri WHERE is_emri = ?",
+    "mapping": {"urun_adi": "urun_adi", "lot_no": "lot_no"}
+  }
+}

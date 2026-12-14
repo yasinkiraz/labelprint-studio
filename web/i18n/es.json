@@ -626,5 +626,15 @@
   "page.rowDesign": "El diseño es una impresión completa: {size} mm",
   "page.rowMismatch": "Una impresión de este rollo mide {size}",
   "page.acrossDrop": "Solo queda la etiqueta 1; lo que hay en las demás se elimina.",
-  "print.setupEach": "Diseño {design} → {roll}: {n} etiquetas distintas en cada impresión, giro {rot}"
+  "print.setupEach": "Diseño {design} → {roll}: {n} etiquetas distintas en cada impresión, giro {rot}",
+  "err.auth.denied": "Authorization required.",
+  "err.print.bitmap": "Invalid print bitmap.",
+  "err.print.limit": "Send between 1 and 100 pages.",
+  "err.router.target": "Assign a valid target_printer to the template.",
+  "err.router.method": "Unsupported print method.",
+  "err.router.language": "Unsupported command language; use the Windows driver.",
+  "err.erp.input": "Enter a valid work order.",
+  "err.erp.disabled": "ERP is not configured.",
+  "err.erp.empty": "Work order not found.",
+  "err.erp.failed": "ERP query failed. Check the server configuration."
 }
