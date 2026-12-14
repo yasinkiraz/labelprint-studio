@@ -626,5 +626,15 @@
   "page.rowDesign": "طرح یک چاپ کامل است: {size} میلی‌متر",
   "page.rowMismatch": "یک چاپ این رول {size} است",
   "page.acrossDrop": "فقط لیبل ۱ می‌ماند و آنچه روی لیبل‌های دیگر است پاک می‌شود.",
-  "print.setupEach": "طرح {design} ← {roll}: {n} لیبل متفاوت در هر چاپ، چرخش {rot}"
+  "print.setupEach": "طرح {design} ← {roll}: {n} لیبل متفاوت در هر چاپ، چرخش {rot}",
+  "err.auth.denied": "Authorization required.",
+  "err.print.bitmap": "Invalid print bitmap.",
+  "err.print.limit": "Send between 1 and 100 pages.",
+  "err.router.target": "Assign a valid target_printer to the template.",
+  "err.router.method": "Unsupported print method.",
+  "err.router.language": "Unsupported command language; use the Windows driver.",
+  "err.erp.input": "Enter a valid work order.",
+  "err.erp.disabled": "ERP is not configured.",
+  "err.erp.empty": "Work order not found.",
+  "err.erp.failed": "ERP query failed. Check the server configuration."
 }

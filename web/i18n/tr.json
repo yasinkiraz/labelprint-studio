@@ -626,5 +626,15 @@
   "page.rowDesign": "Tasarım tam bir baskıdır: {size} mm",
   "page.rowMismatch": "Bu rulonun bir baskısı {size}",
   "page.acrossDrop": "Yalnızca 1. etiket kalır; diğerlerindekiler silinir.",
-  "print.setupEach": "Tasarım {design} → {roll}: her baskıda {n} farklı etiket, döndürme {rot}"
+  "print.setupEach": "Tasarım {design} → {roll}: her baskıda {n} farklı etiket, döndürme {rot}",
+  "err.auth.denied": "Yetki gerekli.",
+  "err.print.bitmap": "Geçersiz baskı görüntüsü.",
+  "err.print.limit": "1–100 sayfa gönderin.",
+  "err.router.target": "Şablona geçerli bir target_printer atayın.",
+  "err.router.method": "Desteklenmeyen baskı yöntemi.",
+  "err.router.language": "Desteklenmeyen komut dili; Windows sürücüsünü kullanın.",
+  "err.erp.input": "Geçerli iş emri girin.",
+  "err.erp.disabled": "ERP bağlantısı yapılandırılmamış.",
+  "err.erp.empty": "İş emri bulunamadı.",
+  "err.erp.failed": "ERP sorgusu başarısız. Sunucu bağlantı ayarlarını kontrol edin."
 }

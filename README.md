@@ -339,3 +339,7 @@ Designed and developed by **Amirhossein Arani** ([@a-Arani](https://github.com/a
 Third-party components: [JsBarcode](https://github.com/lindell/JsBarcode) and [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT); the Windows package includes [Python](https://www.python.org/) (PSF License). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <sub>TSC, BarTender, NiceLabel, ZebraDesigner, Zebra, Godex, Xprinter and Brother are trademarks of their respective owners. This project is not affiliated with or endorsed by them.</sub>
+
+## Factory / enterprise integration (initial stage)
+
+See [Türkçe kurulum ve kapsam](docs/enterprise/README.tr.md) for server-owned printer profiles, the operator kiosk, optional ERP lookup and durable TXT/CSV queue ingestion. Automatic queue printing and serial-counter reservation are not implemented in this stage.

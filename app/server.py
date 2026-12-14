@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import hmac
 import json
 import mimetypes
 import os
@@ -13,7 +14,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import backup, fonts, logs, meta, printing, tables
+from . import backup, fonts, logs, meta, printing, tables, printer_router, erp_connector
+from .file_watcher import FileWatcher
 from .errors import AppError
 from .history import History
 from .library import Library
@@ -64,6 +66,17 @@ class App:
         self.library = Library(data_dir)
         self.settings = Settings(data_dir / "settings.json")
         self.history = History(data_dir / "history.db")
+        config_path = data_dir / "enterprise.json"
+        self.enterprise = json.loads(config_path.read_text(encoding="utf-8")) if config_path.exists() else None
+        self.file_watcher = None
+        if self.enterprise is not None:
+            if not os.environ.get("LABELPRINT_ADMIN_TOKEN") or not os.environ.get("LABELPRINT_OPERATOR_TOKEN"):
+                raise RuntimeError("Enterprise requires LABELPRINT_ADMIN_TOKEN and LABELPRINT_OPERATOR_TOKEN")
+            if os.environ["LABELPRINT_ADMIN_TOKEN"] == os.environ["LABELPRINT_OPERATOR_TOKEN"]:
+                raise RuntimeError("Admin and operator tokens must differ")
+            if self.enterprise.get("watch_folder"):
+                self.file_watcher = FileWatcher(self.enterprise["watch_folder"], data_dir / "queue", self.library.read)
+                self.file_watcher.start()
         # Open app windows: client id -> last ping. When the last window says goodbye, the server stops.
         self.clients: dict[str, float] = {}
         self.last_contact = time.time()
@@ -94,6 +107,36 @@ class App:
     # ------------------------------------------------------------ routes
     def route(self, method: str, path: str, q: dict, body: dict):
         lib, hist = self.library, self.history
+        if path == "/api/erp/fetch" and method == "GET":
+            return {"values": erp_connector.fetch((self.enterprise or {}).get("erp", {}), q.get("work_order", ""))}
+        if path == "/api/enterprise/template" and method == "GET":
+            label = lib.read(q.get("path", ""))
+            settings = printer_router.resolve(label, (self.enterprise or {}).get("printers", {}))
+            return {"label": label, "dpi": settings.get("dpi", 203), "printer": label["target_printer"]}
+        if path == "/api/enterprise/print" and method == "POST":
+            label = lib.read(body.get("path", ""))
+            settings = printer_router.resolve(label, (self.enterprise or {}).get("printers", {}))
+            raw_pages = body.get("pages", [])
+            if not 1 <= len(raw_pages) <= 100:
+                raise AppError("print.limit", "1–100 sayfa gönderin.")
+            pages = []
+            for page in raw_pages:
+                w, h, copies = int(page["w"]), int(page["h"]), int(page.get("copies", 1))
+                bits = _b64(page.get("bits")) or b""
+                if not (1 <= w <= 10000 and 1 <= h <= 10000 and 1 <= copies <= 10000) or len(bits) != ((w + 7) // 8) * h:
+                    raise AppError("print.bitmap", "Geçersiz baskı görüntüsü.")
+                pages.append({"w": w, "h": h, "copies": copies, "bits": bits})
+            job = hist.begin({"label_uid": label.get("uid"), "label_path": body["path"],
+                              "printer": label["target_printer"], "method": settings["method"],
+                              "planned": sum(p["copies"] for p in pages)})
+            try:
+                result = printer_router.print_pages(pages, settings)
+                hist.batch(job, sum(p["copies"] for p in pages))
+                hist.finish(job, False)
+                return result
+            except Exception as ex:
+                hist.fail(job, str(ex))
+                raise
         if path == "/api/health":
             # Also a sign of life: a second start of the app checks here before it opens its window
             # (and replaces this server if it belongs to another installation or version)
@@ -272,10 +315,20 @@ def make_handler(app: App):
             self._out = 0
             if not path.startswith("/api/"):
                 return self._static(path)
+            if app.enterprise is not None and path != "/api/health":
+                token = self.headers.get("Authorization", "").removeprefix("Bearer ")
+                admin = hmac.compare_digest(token.encode(), os.environ["LABELPRINT_ADMIN_TOKEN"].encode())
+                operator = hmac.compare_digest(token.encode(), os.environ["LABELPRINT_OPERATOR_TOKEN"].encode())
+                allowed = {("GET", "/api/library/tree"), ("GET", "/api/enterprise/template"),
+                           ("GET", "/api/erp/fetch"), ("POST", "/api/enterprise/print")}
+                if not admin and not (operator and (method, path) in allowed):
+                    return self._json(403, {"error": "Yetki gerekli", "code": "auth.denied"})
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             body, size = {}, 0
             if method == "POST":
                 size = int(self.headers.get("Content-Length") or 0)
+                if size < 0 or size > 20 * 1024 * 1024:
+                    return self._json(413, {"error": "Request too large"})
                 raw = self.rfile.read(size) if size else b""
                 try:
                     body = json.loads(raw.decode("utf-8")) if raw else {}
@@ -369,5 +422,7 @@ def serve(data_dir: Path, host: str = "127.0.0.1", port: int = 8803, idle_exit: 
         httpd.serve_forever()
     finally:
         httpd.server_close()
+        if app.file_watcher:
+            app.file_watcher.stop_event.set()
         app.history.close()
         LOG.info("==== %s stopped", meta.APP_NAME)

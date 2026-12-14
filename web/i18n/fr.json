@@ -626,5 +626,15 @@
   "page.rowDesign": "Le modèle est une impression entière : {size} mm",
   "page.rowMismatch": "Une impression de ce rouleau fait {size}",
   "page.acrossDrop": "Seule l’étiquette 1 est gardée ; le contenu des autres est supprimé.",
-  "print.setupEach": "Modèle {design} → {roll} : {n} étiquettes différentes par impression, rotation {rot}"
+  "print.setupEach": "Modèle {design} → {roll} : {n} étiquettes différentes par impression, rotation {rot}",
+  "err.auth.denied": "Authorization required.",
+  "err.print.bitmap": "Invalid print bitmap.",
+  "err.print.limit": "Send between 1 and 100 pages.",
+  "err.router.target": "Assign a valid target_printer to the template.",
+  "err.router.method": "Unsupported print method.",
+  "err.router.language": "Unsupported command language; use the Windows driver.",
+  "err.erp.input": "Enter a valid work order.",
+  "err.erp.disabled": "ERP is not configured.",
+  "err.erp.empty": "Work order not found.",
+  "err.erp.failed": "ERP query failed. Check the server configuration."
 }

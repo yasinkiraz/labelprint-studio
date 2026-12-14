@@ -35,13 +35,25 @@ window.addEventListener('pagehide', () => { unloading = true; });
 window.addEventListener('beforeunload', () => { unloading = true; });
 window.addEventListener('pageshow', () => { unloading = false; });
 
+let enterpriseToken = "";
+let tokenRequested = false;
+
 export async function api(path, body) {
   const opt = body === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   };
+  if (enterpriseToken) opt.headers = { ...opt.headers, Authorization: `Bearer ${enterpriseToken}` };
   let r;
   try {
     r = await fetch(path, opt);
+    if (r.status === 403 && !tokenRequested) {
+      tokenRequested = true;
+      enterpriseToken = window.prompt('Enterprise yönetici erişim anahtarı:') || '';
+      if (enterpriseToken) {
+        opt.headers = { ...opt.headers, Authorization: `Bearer ${enterpriseToken}` };
+        r = await fetch(path, opt);
+      }
+    }
   } catch (e) {
     if (unloading) return new Promise(() => {});
     logger.error(`Lost connection to the server: ${path}`);

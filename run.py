@@ -145,7 +145,7 @@ def main():
     data = data_dir()
     if server_only:
         print(f"{meta.APP_NAME} {meta.VERSION}: {url} (data: {data})")
-        serve(data, port=port)
+        serve(data, host=_arg("--host", "127.0.0.1"), port=port)
         return
 
     closed = threading.Event()
