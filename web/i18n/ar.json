@@ -1,4 +1,9 @@
 {
+  "type.datamatrix": "Data Matrix",
+  "tool.datamatrix": "Data Matrix",
+  "props.dmHelp": "ECC 200. GS1 example: (01)09506000134352(17)270101(10)LOT123. Use {field} for variables. A white one-module quiet zone is included; verify size with a scanner.",
+  "render.dmInvalid": "Invalid Data Matrix / GS1 data, unresolved variable, or element too small.",
+  "about.adaptation": "التخصيص والتطوير للمؤسسات: {name}",
   "about.by": "تصميم وتطوير: {name}",
   "about.credits": "مكوّنات من جهات خارجية",
   "about.description": "مصمّم ملصقات مجاني ومتعدد اللغات لطابعات الملصقات الحرارية (TSC / TSPL) وأي طابعة ويندوز.",

@@ -1,4 +1,9 @@
 {
+  "type.datamatrix": "Data Matrix",
+  "tool.datamatrix": "Data Matrix",
+  "props.dmHelp": "ECC 200. GS1 example: (01)09506000134352(17)270101(10)LOT123. Use {field} for variables. A white one-module quiet zone is included; verify size with a scanner.",
+  "render.dmInvalid": "Invalid Data Matrix / GS1 data, unresolved variable, or element too small.",
+  "about.adaptation": "企业版适配与开发：{name}",
   "about.by": "由 {name} 设计与开发",
   "about.credits": "第三方组件",
   "about.description": "免费、多语言的标签设计软件，适用于热敏标签打印机（TSC / TSPL）及任何 Windows 打印机。",

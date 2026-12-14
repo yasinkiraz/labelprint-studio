@@ -42,6 +42,7 @@ export async function openAbout(onLang) {
   const author = m.author || 'Amirhossein Arani';
   const repo = m.repo || '';
   const credits = [
+    ['bwip-js / BWIPP', 'MIT', 'https://github.com/metafloor/bwip-js'],
     ['JsBarcode', 'MIT', 'https://github.com/lindell/JsBarcode'],
     ['qrcode-generator', 'MIT', 'https://github.com/kazuhikoarase/qrcode-generator'],
     ['Python', 'PSF', 'https://www.python.org/'],
@@ -55,6 +56,7 @@ export async function openAbout(onLang) {
       h('div', { class: 'about-ver' }, t('status.version', { v: m.version || '' })),
       h('p', { class: 'about-desc' }, t('about.description')),
       h('div', { class: 'about-by' }, t('about.by', { name: author })),
+      h('div', { class: 'about-adaptation' }, t('about.adaptation', { name: 'Yasin Kiraz' })),
       repo ? h('div', { class: 'about-link' }, link(repo, repo.replace(/^https?:\/\//, ''))) : null,
       h('div', { class: 'about-lic muted' }, t('about.license', { license: m.license || 'MIT', year: 2026, name: author })),
       h('label', { class: 'field about-lang' }, h('span', {}, t('lang.title')), langSelect(onLang)),

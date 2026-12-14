@@ -1,4 +1,9 @@
 {
+  "type.datamatrix": "Data Matrix",
+  "tool.datamatrix": "Data Matrix",
+  "props.dmHelp": "ECC 200. GS1 example: (01)09506000134352(17)270101(10)LOT123. Use {field} for variables. A white one-module quiet zone is included; verify size with a scanner.",
+  "render.dmInvalid": "Invalid Data Matrix / GS1 data, unresolved variable, or element too small.",
+  "about.adaptation": "Enterprise adaptation and development: {name}",
   "about.by": "Designed and developed by {name}",
   "about.credits": "Third-party components",
   "about.description": "A free, multilingual label designer for thermal label printers (TSC / TSPL) and any Windows printer.",

@@ -227,6 +227,7 @@ async function browserPrint(label, recs, cfg) {
   const { m } = cfg;
   const urls = [];
   for await (const pg of renderRows(label, recs, cfg)) {
+    if (pg.errors.length) throw new Error(pg.errors[0]);
     const url = monoToCanvas(pg.mono).toDataURL('image/png');
     for (let i = 0; i < pg.copies; i++) urls.push(url);
   }
@@ -633,7 +634,7 @@ export async function openPrint(preset = {}) {
         F(t('print.threshold'), st.threshold)),
       progress,
       h('div', { class: 'btn-row wrap' },
-        h('button', { class: 'linkish', onclick: () => browserPrint(label, records(), setup()) }, t('print.browserPrint')),
+        h('button', { class: 'linkish', onclick: () => browserPrint(label, records(), setup()).catch((e) => toast(e.message, 'error')) }, t('print.browserPrint')),
         h('button', { class: 'linkish', onclick: () => openPrinterControl(prof.printer) }, t('pc.open')))));
 
   fill();

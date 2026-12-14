@@ -22,7 +22,7 @@ let saveTimer = null;
 let saving = false;
 
 // [tool, shortcut key]
-const TOOLS = [['select', 'v'], ['text', 't'], ['rect', 'r'], ['ellipse', 'e'], ['line', 'l'], ['pen', 'p'], ['image', 'i'], ['barcode', 'b'], ['qr', 'q']];
+const TOOLS = [['select', 'v'], ['text', 't'], ['rect', 'r'], ['ellipse', 'e'], ['line', 'l'], ['pen', 'p'], ['image', 'i'], ['barcode', 'b'], ['qr', 'q'], ['datamatrix', 'd']];
 const PRESETS = [[100, 50], [100, 25], [100, 75], [100, 100], [100, 150], [55, 50], [50, 25], [50, 30], [40, 30], [60, 40]];
 const SPLASH_MIN_MS = 3000;
 // This window, for the server: it stops when the last app window is closed
