@@ -1,5 +1,5 @@
 {
-  "err.btw.recovery_failed": "Düzenlenebilir kurtarma başarısız. Opsiyonel bağımlılıkları ve önizleme uyumluluğunu kontrol edin.",
+  "err.btw.recovery_failed": "Kurtarma aşaması: {stage}. Hata türü: {error_type}. Yerel teşhis için tools/diagnose_btw.py aracını çalıştırın.",
   "btw.recoveredCounts": "Kurtarılan: {texts} metin, {codes} kod nesnesi. Çözülemeyen rapor kaydı: {issues} (kesin eksik nesne sayısı değildir).",
   "btw.recoveredPreview": "Üretilen düzenlenebilir taslak — kaynakla karşılaştırın",
   "btw.saveDraft": "Elle düzeltmek üzere taslağı kaydet",

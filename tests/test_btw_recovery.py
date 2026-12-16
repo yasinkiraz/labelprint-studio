@@ -73,3 +73,33 @@ def test_no_fake_success_for_empty_image(monkeypatch):
         with pytest.raises(AppError) as error:
             recover('empty.btw', b'', {'application': 'test'}, {'png': buffer.getvalue()}, [0, 0, 100, 100], {'w': 20, 'h': 20})
         assert error.value.code == 'btw.no_objects'
+
+
+def test_ocr_failure_reports_stage_without_exposing_exception_text(monkeypatch, caplog):
+    import app.btw_recovery as module
+    secret = 'private-label-value-and-connection-password'
+    monkeypatch.setattr(module, '_ocr', None)
+    def broken_engine(**kwargs):
+        raise RuntimeError(secret)
+    with pytest.raises(AppError) as error:
+        module._recognize(None, object, broken_engine)
+    assert error.value.params == {'stage': 'ocr-model-load', 'error_type': 'RuntimeError'}
+    assert secret not in str(error.value.to_json())
+    assert secret not in caplog.text
+    assert isinstance(error.value.__cause__, RuntimeError)
+
+
+def test_ocr_inference_failure_is_distinguished(monkeypatch):
+    import app.btw_recovery as module
+    class NumpyStub:
+        @staticmethod
+        def array(image):
+            return image
+    def broken_inference(image):
+        raise ValueError('sensitive label content')
+    monkeypatch.setattr(module, '_ocr', broken_inference)
+    with pytest.raises(AppError) as error:
+        module._recognize(None, NumpyStub, object)
+    assert error.value.params['stage'] == 'ocr-recognition'
+    assert error.value.params['error_type'] == 'ValueError'
+    assert 'sensitive' not in str(error.value)

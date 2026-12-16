@@ -13,13 +13,26 @@ import io
 import math
 import re
 import threading
+import traceback
 from pathlib import PureWindowsPath
 
 from .btw_archive import normalized, summary
 from .errors import AppError
+from .logs import LOG
 
 _lock = threading.Lock()
 _ocr = None
+
+
+def _failure(stage, error):
+    # Exceptions from OCR/native libraries can contain paths or label data.
+    # Keep API/log diagnostics to stage, exception type and frame locations.
+    frames = ' > '.join(f'{PureWindowsPath(f.filename).name}:{f.lineno}'
+                        for f in traceback.extract_tb(error.__traceback__))
+    LOG.error('BTW recovery failure stage=%s type=%s frames=%s', stage, type(error).__name__, frames)
+    return AppError('btw.recovery_failed',
+                    'Editable recovery failed at {stage} ({error_type}). Run tools/diagnose_btw.py for local diagnostics',
+                    stage=stage, error_type=type(error).__name__)
 
 
 def dependencies():
@@ -36,9 +49,15 @@ def dependencies():
 def _recognize(image, numpy, RapidOCR):
     global _ocr
     if _ocr is None:
-        _ocr = RapidOCR(intra_op_num_threads=1, inter_op_num_threads=1)
-    rows, _ = _ocr(numpy.array(image))
-    return rows or []
+        try:
+            _ocr = RapidOCR(intra_op_num_threads=1, inter_op_num_threads=1)
+        except Exception as error:
+            raise _failure('ocr-model-load', error) from error
+    try:
+        rows, _ = _ocr(numpy.array(image))
+        return rows or []
+    except Exception as error:
+        raise _failure('ocr-recognition', error) from error
 
 
 def _bounds(points):
@@ -162,6 +181,7 @@ def recover(filename, data, metadata, preview, crop, page):
     zxing, Image, numpy, RapidOCR = dependencies()
     if not _lock.acquire(blocking=False):
         raise AppError('btw.busy', 'Another BTW recovery is running; try again when it finishes')
+    stage = 'preview-decode'
     try:
         image = Image.open(io.BytesIO(preview['png'])).convert('RGB')
         x, y, w, h = crop
@@ -172,23 +192,30 @@ def recover(filename, data, metadata, preview, crop, page):
         if factor < 1:
             image = image.resize((max(1, round(w * factor)), max(1, round(h * factor))))
         pixels = image.size
+        stage = 'archive-inspection'
         archive_info = summary(data)
+        stage = 'barcode-decode'
         decoded = zxing.read_barcodes(image)
         elements, unresolved = [], []
         masked = image.copy()
         from PIL import ImageDraw
         draw = ImageDraw.Draw(masked)
         for i, result in enumerate(decoded):
+            stage = 'barcode-properties'
             element = _barcode(result, page, pixels, i)
             if element:
                 elements.append(element)
             else:
                 unresolved.append({'kind': 'barcode', 'format': str(result.format), 'reason': 'unsupported encoding or payload'})
             # Never OCR barcode modules as text, even for unsupported formats.
+            stage = 'barcode-mask'
             pos = result.position
             bounds = _bounds([(p.x, p.y) for p in [pos.top_left, pos.top_right, pos.bottom_right, pos.bottom_left]])
             draw.rectangle((bounds[0] - 2, bounds[1] - 2, bounds[2] + 2, bounds[3] + 2), fill='white')
-        for i, row in enumerate(_recognize(masked, numpy, RapidOCR)):
+        stage = 'ocr'
+        rows = _recognize(masked, numpy, RapidOCR)
+        stage = 'text-properties'
+        for i, row in enumerate(rows):
             element = _text(row, page, pixels, archive_info['textCandidates'], i)
             if element:
                 elements.append(element)
@@ -202,6 +229,7 @@ def recover(filename, data, metadata, preview, crop, page):
         ]
         if unresolved:
             warnings.append(f'{len(unresolved)} unresolved code/artwork/type report entries. These are NOT exact missing-object counts; review the source.')
+        stage = 'label-build'
         name = PureWindowsPath(filename).stem[:100] or 'BarTender'
         return [{'version': 1, 'name': name + ' (BTW draft)', 'kind': 'label',
                  'page': {**page, 'printRotate': 0, 'bg': '#FFFFFF'}, 'elements': elements, 'variables': [],
@@ -214,7 +242,7 @@ def recover(filename, data, metadata, preview, crop, page):
                                   'referencePreview': 'data:image/png;base64,' + base64.b64encode(preview['png']).decode('ascii')}}}]
     except AppError:
         raise
-    except Exception:
-        raise AppError('btw.recovery_failed', 'Editable recovery failed. Check optional dependencies and preview compatibility') from None
+    except Exception as error:
+        raise _failure(stage, error) from error
     finally:
         _lock.release()

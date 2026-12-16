@@ -1,5 +1,5 @@
 {
-  "err.btw.recovery_failed": "Editable recovery failed. Check optional dependencies and preview compatibility.",
+  "err.btw.recovery_failed": "Recovery failed at {stage} ({error_type}). Run tools/diagnose_btw.py for local diagnostics.",
   "btw.recoveredCounts": "Recovered: {texts} text objects, {codes} code objects. Unresolved report entries: {issues} (not an exact missing-object count).",
   "btw.recoveredPreview": "Generated editable draft — compare against the original",
   "btw.saveDraft": "Save draft for manual correction",

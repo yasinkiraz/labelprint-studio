@@ -79,3 +79,16 @@ Bunlar **doğru aktarım veya görsel eşleşme başarı oranı değildir**. OCR
 - Kaynakta bulunan dış yollar, bağlantı dizeleri ve betikler çalıştırılmaz. Kaynak önizlemede görünür veriler taslağa taşınır; hassas şablonları herkese açık paylaşmayın.
 - Taslağın `meta.btw` alanı yöntem, kaynak özeti, nesne sayıları ve karşılaştırma önizlemesi içerir; `meta.requiresReview` her zaman true olur.
 - Çizgi/logo gibi eksik nesnelerin asıl kaynaklarından ayrıca aktarılması gerekir. Tam yerel BTW nesne dönüşümü hâlâ tamamlanmış değildir.
+
+## Hata teşhisi
+
+`btw.recovery_failed` yanıtı artık örneğin `ocr-model-load`, `ocr-recognition`, `barcode-properties` aşamasını ve istisna türünü gösterir. API ve normal loglara özgün istisna metni/etiket verisi dökülmez.
+
+Sunucuyu kapattıktan sonra aynı ortamda yerel kontrol:
+
+```powershell
+.\.venv\Scripts\python.exe tools/diagnose_btw.py
+.\.venv\Scripts\python.exe tools/diagnose_btw.py --sample-name "Mitrona_NM.SMD.NTK.0001_PCBQR_KOLI.btw"
+```
+
+İkinci komut varsayılan olarak proje kökündeki `SMT QR.zip` arşivini okur; dosya çıkarmaz ve baskı göndermez. Ayrı dosya için `--file "C:\etiketler\ornek.btw"` kullanılabilir. Teşhis, sürümleri ve gerçek barkod/OCR başlangıç denemelerini içerir. CLI'nin tam traceback çıktısı yerel yollar veya veri içerebilir; paylaşmadan önce inceleyin. Linux'ta geçen bir test Windows ortamının doğrulandığı anlamına gelmez.
