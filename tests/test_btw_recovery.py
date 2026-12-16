@@ -1,0 +1,75 @@
+import io
+import struct
+import zlib
+
+import pytest
+
+from app.btw_archive import archive, normalized, summary, text_candidates
+from app.btw_recovery import _text, recover
+from app.errors import AppError
+
+
+def cstring(value):
+    assert len(value) < 255
+    return b'\xff\xfe\xff' + bytes([len(value)]) + value.encode('utf-16le')
+
+
+def test_bounded_archive_and_unicode_candidates():
+    native = cstring('BarTender') + b'\xff\xff\x01\x00\x08\x00TextData'
+    native += cstring('(???) ???-????') + cstring('') + b'\xff\xff\xff\xff' + cstring('Ürün 123')
+    data = b'other' + zlib.compress(b'not an archive') + zlib.compress(native)
+    assert archive(data) == native
+    assert text_candidates(native) == ['Ürün 123']
+    assert summary(data)['declaredTypes'] == ['TextData']
+    assert normalized(' ÜRÜN 123 ') == normalized('URUN 123')
+    assert normalized('URUN 123') != normalized('URUN 128')
+    assert summary(b'garbage')['archiveFound'] is False
+
+
+def test_text_is_editable_escaped_and_never_fuzzily_changes_numbers():
+    row = [[[10, 10], [100, 10], [100, 30], [10, 30]], 'URUN 123', .99]
+    element = _text(row, {'w': 50, 'h': 20}, (200, 100), ['Ürün 123', 'Ürün 128'], 0)
+    assert element['type'] == 'text'
+    assert element['html'] == '<div>Ürün 123</div>'
+    row[1] = '<script>128</script>'
+    assert '&lt;script&gt;' in _text(row, {'w': 50, 'h': 20}, (200, 100), [], 0)['html']
+
+
+@pytest.mark.parametrize('format_name,expected_type', [('QRCode', 'qr'), ('DataMatrix', 'datamatrix'), ('Code128', 'barcode')])
+def test_actual_code_decode_to_editable_object(monkeypatch, format_name, expected_type):
+    zxing = pytest.importorskip('zxingcpp')
+    Image = pytest.importorskip('PIL.Image')
+    numpy = pytest.importorskip('numpy')
+    # Test the actual decoder, but stub OCR so default CI does not need model wheels.
+    import app.btw_recovery as module
+    monkeypatch.setattr(module, 'dependencies', lambda: (zxing, Image, numpy, object))
+    monkeypatch.setattr(module, '_recognize', lambda *a: [])
+    symbol = zxing.create_barcode('DRAFT-123', getattr(zxing.BarcodeFormat, format_name))
+    array = numpy.asarray(zxing.write_barcode_to_image(symbol, scale=4))
+    image = Image.fromarray(array)
+    buffer = io.BytesIO()
+    image.save(buffer, format='PNG')
+    [label] = recover('sample.btw', b'no-archive', {'application': 'test'}, {'png': buffer.getvalue()},
+                      [0, 0, image.width, image.height], {'w': 50, 'h': 30})
+    assert len(label['elements']) == 1
+    element = label['elements'][0]
+    assert element['type'] == expected_type and element['value'] == 'DRAFT-123'
+    assert all(e['type'] != 'image' for e in label['elements'])
+    assert label['meta']['requiresReview'] is True
+    assert label['meta']['btw']['method'] == 'preview-decoding-and-local-ocr'
+    assert label['variables'] == []
+
+
+def test_no_fake_success_for_empty_image(monkeypatch):
+    zxing = pytest.importorskip('zxingcpp')
+    Image = pytest.importorskip('PIL.Image')
+    numpy = pytest.importorskip('numpy')
+    import app.btw_recovery as module
+    monkeypatch.setattr(module, 'dependencies', lambda: (zxing, Image, numpy, object))
+    monkeypatch.setattr(module, '_recognize', lambda *a: [])
+    buffer = io.BytesIO()
+    Image.new('RGB', (100, 100), 'white').save(buffer, format='PNG')
+    for _ in range(2):  # exception must release the recovery lock
+        with pytest.raises(AppError) as error:
+            recover('empty.btw', b'', {'application': 'test'}, {'png': buffer.getvalue()}, [0, 0, 100, 100], {'w': 20, 'h': 20})
+        assert error.value.code == 'btw.no_objects'

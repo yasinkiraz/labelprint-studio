@@ -254,6 +254,9 @@ const rangesText = (rs) => (rs || []).map(([a, b]) => ltr(a === b ? a : `${a}–
 export async function openPrint(preset = {}) {
   if (!S.doc) return;
   const label = S.doc;
+  if (label?.meta?.importMode === 'btw-editable-recovery') {
+    if (!await confirmBox(t('btw.reviewTitle'), t('btw.warning'), t('btw.reviewPrint'))) return;
+  }
   const page = label.page;
   const list = await loadPrinters();
   let hist = null;
@@ -617,6 +620,9 @@ export async function openPrint(preset = {}) {
   const body = h('div', { class: 'print-dlg' },
     h('div', { class: 'print-side' }, previewBox, errorsBox),
     h('div', { class: 'print-form' },
+      label.meta?.importMode === 'btw-editable-recovery' ? h('div', {}, h('p', { class: 'btw-warning' }, t('btw.warning')),
+        label.meta?.btw?.referencePreview ? h('details', {}, h('summary', {}, t('btw.sourceReference')),
+          h('img', { src: label.meta.btw.referencePreview, style: { maxWidth: '100%', maxHeight: '260px' } })) : null) : null,
       printerRow,
       h('div', { class: 'prow' }, F(t('print.method'), method), F(t('print.rotation'), rotate)),
       netRow,

@@ -60,3 +60,7 @@ https://github.com/metafloor/bwip-js
 Used offline for ECC 200 Data Matrix and GS1 DataMatrix encoding.
 The bundled source retains the MIT notice and BWIPP copyright (Terry Burton).
 Full bwip-js license: [`web/vendor/bwip-js.LICENSE`](web/vendor/bwip-js.LICENSE).
+
+## Optional local BTW recovery dependencies (not bundled in the base app)
+
+`requirements-btw.txt` installs Pillow, ZXing-C++, RapidOCR/ONNX Runtime and OpenCV (plus their transitive dependencies). OCR models come from the installed RapidOCR package. Their respective software and model license notices must accompany any redistribution that includes them. No model binaries or migration inputs are included in this repository change. See the installed distributions' license files before building an extended portable package.

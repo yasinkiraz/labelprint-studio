@@ -1,0 +1,7 @@
+# Optional LOCAL migration tools. Not needed to run the ordinary label designer.
+# Windows / Python 3.10+; CPU-only OCR. No labels are sent to a cloud service.
+Pillow>=10,<13
+zxing-cpp>=3,<4
+rapidocr-onnxruntime==1.4.4
+# Provides cv2 without GUI system libraries on headless servers.
+opencv-python-headless>=4.8,<5
