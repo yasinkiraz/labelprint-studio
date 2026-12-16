@@ -20,7 +20,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.btw_import import MAX_FILE, _read, convert  # noqa: E402
-from app.btw_recovery import dependencies, _recognize, suggest_crop  # noqa: E402
+from app.btw_recovery import dependencies, _recognize, suggest_crop, _barcode  # noqa: E402
 
 
 def main():
@@ -47,6 +47,10 @@ def main():
         result = zxing.read_barcode(image)
         assert result is not None and result.text == 'DIAGNOSTIC-123'
         print('ZXing QR encode/decode: OK', flush=True)
+        stage = 'barcode-property-compatibility'
+        element = _barcode(result, {'w': 50, 'h': 30}, image.size, 0)
+        assert element is not None and element['value'] == 'DIAGNOSTIC-123'
+        print('ZXing result properties and angle mapping: OK', flush=True)
         stage = 'ocr-model-and-inference'
         _recognize(Image.new('RGB', (256, 128), 'white'), numpy, RapidOCR)
         print('OCR model load and inference: OK', flush=True)

@@ -11,6 +11,7 @@ import html
 import hashlib
 import io
 import math
+from numbers import Real
 import re
 import threading
 import traceback
@@ -76,6 +77,23 @@ def _placement(bounds, page, pixels, rotation=0):
             'w': round(w, 3), 'h': round(h, 3), 'rot': rotation % 360}
 
 
+def _barcode_rotation(result):
+    """ZXing wheels expose either rotation (new) or orientation (older).
+
+    Do not eagerly read the deprecated property, and never turn a missing or
+    malformed angle into a silently unrotated production label.
+    """
+    missing = object()
+    angle = getattr(result, 'rotation', missing)
+    if angle is missing:
+        angle = getattr(result, 'orientation', missing)
+    if angle is missing:
+        raise AttributeError('ZXing result exposes neither rotation nor orientation')
+    if isinstance(angle, bool) or not isinstance(angle, Real) or not math.isfinite(angle):
+        raise ValueError('ZXing returned an invalid barcode angle')
+    return int(round(angle)) % 360
+
+
 def _barcode(result, page, pixels, number):
     # Only map formats the application's encoder can regenerate.
     names = {'Code 128': 'CODE128', 'EAN-13': 'EAN13', 'EAN-8': 'EAN8', 'UPC-A': 'UPC',
@@ -118,7 +136,7 @@ def _barcode(result, page, pixels, number):
             mx = (bounds[2] - bounds[0]) / int(size[2])
             my = (bounds[3] - bounds[1]) / int(size[1])
             bounds = [bounds[0] - mx, bounds[1] - my, bounds[2] + mx, bounds[3] + my]
-    element.update(_placement(bounds, page, pixels, int(result.rotation)))
+    element.update(_placement(bounds, page, pixels, _barcode_rotation(result)))
     element.update(id=f'btw-code-{number}', value=value, color='#000000')
     return element
 

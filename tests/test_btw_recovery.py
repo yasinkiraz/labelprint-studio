@@ -103,3 +103,37 @@ def test_ocr_inference_failure_is_distinguished(monkeypatch):
     assert error.value.params['stage'] == 'ocr-recognition'
     assert error.value.params['error_type'] == 'ValueError'
     assert 'sensitive' not in str(error.value)
+
+
+@pytest.mark.parametrize('angle,expected', [(0, 0), (90, 90), (-90, 270), (180, 180)])
+def test_legacy_zxing_orientation_recovers_qr_without_rotation_attribute(angle, expected):
+    from types import SimpleNamespace as NS
+    from app.btw_recovery import _barcode
+    pos = NS(top_left=NS(x=10, y=10), top_right=NS(x=50, y=10),
+             bottom_right=NS(x=50, y=50), bottom_left=NS(x=10, y=50))
+    result = NS(format='QR Code', symbology_identifier=']Q1', valid=True,
+                text='TEST-123', bytes=b'TEST-123', ec_level='M',
+                position=pos, orientation=angle)
+    assert not hasattr(result, 'rotation')
+    element = _barcode(result, {'w': 50, 'h': 30}, (100, 100), 0)
+    assert element['type'] == 'qr'
+    assert element['value'] == 'TEST-123'
+    assert element['rot'] == expected
+
+
+def test_modern_zxing_does_not_access_deprecated_orientation():
+    from app.btw_recovery import _barcode_rotation
+    class Result:
+        rotation = -90
+        @property
+        def orientation(self):
+            raise AssertionError('Deprecated property must not be evaluated eagerly')
+    assert _barcode_rotation(Result()) == 270
+
+
+@pytest.mark.parametrize('result', [object(), type('Invalid', (), {'rotation': None})(),
+    type('Invalid', (), {'rotation': float('nan')})(), type('Invalid', (), {'rotation': True})()])
+def test_missing_or_invalid_barcode_angle_is_not_silently_zero(result):
+    from app.btw_recovery import _barcode_rotation
+    with pytest.raises((AttributeError, ValueError)):
+        _barcode_rotation(result)

@@ -92,3 +92,7 @@ Sunucuyu kapattıktan sonra aynı ortamda yerel kontrol:
 ```
 
 İkinci komut varsayılan olarak proje kökündeki `SMT QR.zip` arşivini okur; dosya çıkarmaz ve baskı göndermez. Ayrı dosya için `--file "C:\etiketler\ornek.btw"` kullanılabilir. Teşhis, sürümleri ve gerçek barkod/OCR başlangıç denemelerini içerir. CLI'nin tam traceback çıktısı yerel yollar veya veri içerebilir; paylaşmadan önce inceleyin. Linux'ta geçen bir test Windows ortamının doğrulandığı anlamına gelmez.
+
+### ZXing açı alanı uyumluluğu
+
+ZXing-C++ 3.0.0 Python sonucunda `orientation`, daha yeni sürümlerde `rotation` alanı bulunur. Kurtarma her ikisini de destekler; eksik/geçersiz açı bilgisi sessizce sıfır kabul edilmez. `barcode-properties / AttributeError` ve eski kodda `result.rotation` satırını gösteren hatada paketleri yeniden kurmak yerine `app/btw_recovery.py` dosyasını güncelleyin. Teşhis aracı artık kod çözmenin yanında bu özellik eşlemesini de sınar.
