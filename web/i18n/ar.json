@@ -1,4 +1,6 @@
 {
+  "var.dateHelp": "Uses the browser computer’s local date at record creation, plus the day offset. ddmmyyyy: day/month/year without separators. ww: ISO week (Monday start); YYYY / YY: ISO week-year, which may differ from calendar yyyy / yy near New Year. ISO week tokens always use the Gregorian date, regardless of the selected calendar.",
+  "vars.sharedHelp": "Shared data source: create one counter or text variable, name it SN, then use {SN} in any text, barcode, QR or Data Matrix value. One record uses the same value everywhere. A text variable can ask once at print time; a counter advances by record.",
   "err.btw.recovery_failed": "Recovery failed at {stage} ({error_type}). Run tools/diagnose_btw.py for local diagnostics.",
   "btw.recoveredCounts": "Recovered: {texts} text objects, {codes} code objects. Unresolved report entries: {issues} (not an exact missing-object count).",
   "btw.recoveredPreview": "Generated editable draft — compare against the original",
