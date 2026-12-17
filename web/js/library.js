@@ -1,6 +1,7 @@
 // Label library: folder tree, open, Word/PowerPoint import, rename, move, delete
 import { S, emit, on } from './state.js';
 import { h, api, toast, askText, confirmBox, pickFiles, fileToBase64, inFolder } from './util.js';
+import { prepareBtw, reviewRecovered } from './btwimport.js';
 import { thumbnail } from './render.js';
 import { ICONS } from './icons.js';
 import { t } from './i18n.js';
@@ -182,8 +183,8 @@ async function move(path, dest) {
 
 // ---------------------------------------------------------------- import
 export async function importFiles(directory = false) {
-  const files = (await pickFiles({ accept: '.docx,.pptx', multiple: true, directory }))
-    .filter((f) => /\.(docx|pptx)$/i.test(f.name) && !f.name.startsWith('~$'));
+  const files = (await pickFiles({ accept: '.docx,.pptx,.btw', multiple: true, directory }))
+    .filter((f) => /\.(docx|pptx|btw)$/i.test(f.name) && !f.name.startsWith('~$'));
   if (!files.length) {
     if (directory) toast(t('lib.noOfficeFiles'), 'warn');
     return;
@@ -201,7 +202,12 @@ async function importList(items) {
     const { file, rel } = items[i];
     prog.textContent = t('lib.importing', { i: i + 1, n: items.length, name: file.name });
     try {
-      const res = await api('/api/import', { filename: file.name, data: await fileToBase64(file) });
+      if (/\.btw$/i.test(file.name) && file.size > 12 * 1024 * 1024) throw new Error(t('err.btw.size'));
+      const data = await fileToBase64(file);
+      const btw = /\.btw$/i.test(file.name) ? await prepareBtw(file.name, data) : undefined;
+      if (/\.btw$/i.test(file.name) && !btw) continue;
+      const res = await api('/api/import', { filename: file.name, data, btw });
+      if (btw && !await reviewRecovered(res.labels[0])) continue;
       const sub = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
       const folder = [base, sub].filter(Boolean).join('/');
       for (const label of res.labels) {
@@ -276,7 +282,7 @@ export function initLibrary(appApi) {
       await move(p, dest);
       return;
     }
-    const files = [...(e.dataTransfer.files || [])].filter((f) => /\.(docx|pptx)$/i.test(f.name));
+    const files = [...(e.dataTransfer.files || [])].filter((f) => /\.(docx|pptx|btw)$/i.test(f.name));
     if (files.length) {
       S.folder = dest;
       await importList(files.map((f) => ({ file: f, rel: f.name })));

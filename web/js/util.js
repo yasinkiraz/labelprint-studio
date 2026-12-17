@@ -251,12 +251,27 @@ export const localDigits = (s, set) => (DIGITS[set] ? String(s).replace(/[0-9]/g
 
 export const defaultCalendar = () => (lang === 'fa' ? 'jalali' : 'gregorian');
 
+/** ISO 8601 week of the browser-local civil date; UTC arithmetic avoids DST drift. */
+export function isoWeek(date) {
+  const day = new Date(0);
+  day.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+  day.setUTCHours(0, 0, 0, 0);
+  day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
+  const year = day.getUTCFullYear();
+  const start = new Date(0);
+  start.setUTCFullYear(year, 0, 1);
+  start.setUTCHours(0, 0, 0, 0);
+  return { year, week: Math.ceil((((day - start) / 86400000) + 1) / 7) };
+}
+
 export function formatDate(date, { calendar = 'gregorian', format = 'yyyy/mm/dd', digits = 'en' } = {}) {
   let y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   if (calendar === 'jalali') [y, m, d] = toJalali(y, m, d);
   if (calendar === 'hijri') [y, m, d] = toHijri(date);
   const p2 = (n) => String(n).padStart(2, '0');
-  const out = format.replace(/yyyy|yy|mm|m|dd|d/g, (tok) => ({
+  const iso = isoWeek(date);
+  const out = format.replace(/YYYY|YY|ww|yyyy|yy|mm|m|dd|d/g, (tok) => ({
+    YYYY: String(iso.year), YY: String(iso.year).slice(-2), ww: p2(iso.week),
     yyyy: String(y), yy: String(y).slice(-2), mm: p2(m), m: String(m), dd: p2(d), d: String(d),
   }[tok]));
   return localDigits(out, digits);

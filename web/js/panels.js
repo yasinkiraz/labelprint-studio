@@ -894,12 +894,13 @@ function varCard(v) {
     body.push(row(field(t('var.prefix'), textInput('prefix', v.prefix, set('prefix'))), field(t('var.suffix'), textInput('suffix', v.suffix, set('suffix')))));
   } else if (v.type === 'date') {
     const now = new Date();
-    const formats = ['yyyy/mm/dd', 'yyyy-mm-dd', 'dd/mm/yyyy', 'dd.mm.yyyy', 'mm/dd/yyyy', 'yy/mm/dd', 'yyyy/m/d', 'yyyy/mm']
-      .map((f) => [f, formatDate(now, { calendar: v.calendar, format: f })]);
+    const formats = ['yyyy/mm/dd', 'yyyy-mm-dd', 'dd/mm/yyyy', 'dd.mm.yyyy', 'mm/dd/yyyy', 'yy/mm/dd', 'yyyy/m/d', 'yyyy/mm', 'ddmmyyyy', 'ddmmyy', 'yyyymmdd', 'ww', 'ww/YY', 'YYYY-ww']
+      .map((f) => [f, `${f} → ${formatDate(now, { calendar: v.calendar, format: f })}`]);
     body.push(row(field(t('var.calendar'), sel('calendar', v.calendar, ['gregorian', 'jalali', 'hijri'].map((k) => [k, t('cal.' + k)]), set('calendar'))),
       field(t('var.digits'), sel('digits', v.digits || 'en', digitOptions(), set('digits')))));
     body.push(row(field(t('var.format'), sel('format', v.format, formats, set('format'))),
       field(t('var.offset'), num('offset', v.offset || 0, set('offset', (x) => Math.round(x)), { step: 1 }))));
+    body.push(h('p', { class: 'muted' }, t('var.dateHelp')));
     body.push(h('div', { class: 'var-sample' }, t('var.today', { value: formatDate(new Date(Date.now() + (v.offset || 0) * 864e5), v) })));
   } else if (v.type === 'text') {
     body.push(field(t('var.value'), textInput('value', v.value, set('value'))));
@@ -933,6 +934,7 @@ function varsPanel() {
     h('button', { class: 'btn btn-ghost', onclick: loadTable }, t('vars.loadTable')));
   const pv = S.preview ? previewValues(S.doc) : null;
   return section(t('vars.title'),
+    h('p', { class: 'muted' }, t('vars.sharedHelp')),
     ...vars.map(varCard), add, table,
     pv && Object.keys(pv).length ? h('div', { class: 'var-sample' }, t('vars.sample', { values: Object.entries(pv).map(([k, v]) => `${k}=${v}`).join(listSep()) })) : null);
 }

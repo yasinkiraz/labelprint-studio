@@ -14,7 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import backup, fonts, logs, meta, printing, tables, printer_router, erp_connector
+from . import backup, fonts, logs, meta, printing, tables, printer_router, erp_connector, btw_import
 from .file_watcher import FileWatcher
 from .errors import AppError
 from .history import History
@@ -210,11 +210,14 @@ class App:
             return {"ok": True}
         if path == "/api/versions/restore":
             return lib.restore_version(body["path"], body["id"])
+        if path == "/api/btw/inspect":
+            return btw_import.inspect(_b64(body.get("data")) or b"")
         if path == "/api/import":
             name = body.get("filename", "")
             data = _b64(body.get("data")) or b""
             t0 = time.time()
-            labels = import_file(name, data)
+            labels = (btw_import.convert(name, data, body.get("btw", {}))
+                      if name.lower().endswith(".btw") else import_file(name, data))
             for lb in labels:
                 LOG.info("Imported '%s' (%d bytes): %d elements, %.0fx%.0f mm, fonts=%s warnings=%s, %.2f s",
                          name, len(data), len(lb["elements"]), lb["page"]["w"], lb["page"]["h"],

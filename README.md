@@ -343,3 +343,9 @@ Third-party components: [JsBarcode](https://github.com/lindell/JsBarcode) and [Q
 ## Factory / enterprise integration (initial stage)
 
 See [Türkçe kurulum ve kapsam](docs/enterprise/README.tr.md) for server-owned printer profiles, the operator kiosk, optional ERP lookup and durable TXT/CSV queue ingestion. Automatic queue printing and serial-counter reservation are not implemented in this stage.
+
+### BarTender migration status
+
+Experimental **editable draft recovery** is available for supported single-template `.btw` files with a saved PNG preview. Local ZXing decoding creates real QR/Data Matrix/barcode objects; local OCR creates editable text boxes. It does **not** decode the native BTW object layout: fonts/positions are estimates, text may be misread, and scripts, counters, bindings, logos and lines are not converted. Every result requires manual correction and physical barcode verification; ERP/kiosk routing is blocked for these drafts.
+
+Install the optional dependencies with `py -m pip install -r requirements-btw.txt`. Batch ZIP recovery: `py tools/recover_btw_zip.py input.zip --output data/btw-drafts`. See [migration instructions and limitations (Turkish)](docs/enterprise/BTW.tr.md). The original BTW files are never modified.

@@ -46,6 +46,7 @@ async function openFile(path, force = false) {
   try {
     const doc = await api('/api/library/file?path=' + encodeURIComponent(path));
     setDoc(normalize(doc), path);
+    if (doc.meta?.importMode === 'btw-editable-recovery') toast(t('btw.warning'), 'warn', 15000);
     logger.info(`Opened: ${path} (${doc.elements.length} elements, kind ${doc.kind})`);
     const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
     S.folder = folder;

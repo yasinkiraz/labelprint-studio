@@ -4,6 +4,8 @@ from .errors import AppError
 
 
 def resolve(label, profiles):
+    if label.get('meta', {}).get('importMode') in ('btw-static-preview', 'btw-editable-recovery'):
+        raise AppError("btw.kiosk", "Unverified BTW recovery drafts cannot be used in ERP/kiosk printing; use the designer to review and print")
     target = label.get('target_printer')
     if not target or target not in profiles:
         raise AppError('router.target', 'Şablon için geçerli target_printer tanımlayın.')
